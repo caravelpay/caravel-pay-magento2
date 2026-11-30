@@ -34,6 +34,10 @@ class Availability
                 return false;
             }
         }
+        // Test mode (1.2.3): only the developer IP addresses see it, so a real buyer never reaches a test checkout.
+        if ($this->service->testMode() && !$this->service->testVisible()) {
+            return false;
+        }
         try {
             return $this->service->connection()->checkoutReady();
         } catch (\Throwable $e) {

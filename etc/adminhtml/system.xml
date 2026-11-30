@@ -35,6 +35,11 @@
                     <comment>Seller pays everything: your buyer pays the order total, and the card provider's fee and the 2% Caravel fee come off what you receive. Split: the card provider's fee is added to your buyer's total, and you pay the 2% Caravel fee. Buyer pays everything: the 2% Caravel fee is added to your buyer's total too, so you receive the full order total. Card surcharges are restricted in some countries (for example on consumer cards in the EU and the UK): check your local rules before passing fees on.</comment>
                     <source_model>Caravel\Pay\Model\Config\Source\FeeMode</source_model>
                 </field>
+                <field id="test_mode" translate="label comment" type="select" sortOrder="46" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Test mode</label>
+                    <comment>Create test checkouts (no real payment): the payment page shows a test panel instead of payment options, and your store gets the same signed webhooks, marked as test. While it is on, Caravel Pay is shown only to the developer IP addresses (Stores > Configuration > Advanced > Developer > Developer Client Restrictions), and test orders are never invoiced as paid. Turn it off before taking real orders.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
                 <field id="fx_buffer" translate="label comment" type="text" sortOrder="47" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Exchange-rate buffer (%)</label>
                     <comment>Only for stores that don't price in US dollars. Buyers are charged in US dollars at the exchange rate of the moment they check out, and you are paid in USDC. A buffer adds a margin to the converted amount, to cover exchange-rate movement until you convert your USDC. 0 to 5. Leave it at 0 to charge the plain converted amount.</comment>

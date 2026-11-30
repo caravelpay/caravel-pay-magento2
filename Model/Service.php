@@ -23,7 +23,7 @@ use Magento\Store\Model\StoreManagerInterface;
  */
 class Service implements EventLog
 {
-    public const VERSION = '1.2.2';
+    public const VERSION = '1.2.3';
     public const CODE = 'caravelpay';
 
     /** @var Store */
@@ -92,12 +92,30 @@ class Service implements EventLog
 
     public function processor(Orders $orders): WebhookProcessor
     {
-        return new WebhookProcessor($this->connection(), $orders, $this, $this->messages(), $this->callbackUrls());
+        return (new WebhookProcessor($this->connection(), $orders, $this, $this->messages(), $this->callbackUrls()))->withTestMode($this->testMode());
     }
 
     public function starter(Orders $orders): CheckoutStarter
     {
-        return (new CheckoutStarter($this->connection(), $orders, $this->messages()))->withFeeMode($this->feeMode())->withFxBuffer($this->configValue('fx_buffer'));
+        return (new CheckoutStarter($this->connection(), $orders, $this->messages()))->withFeeMode($this->feeMode())->withFxBuffer($this->configValue('fx_buffer'))
+            ->withTestMode($this->testMode());
+    }
+
+    /** Test mode (1.2.3): new checkouts are test checkouts (no real payment). */
+    public function testMode(): bool
+    {
+        return '1' === $this->configValue('test_mode');
+    }
+
+    /**
+     * Test mode: whether this visitor may see Caravel Pay: an address in Magento's developer IP list (dev/restrict/allow_ips).
+     * An empty list shows it to nobody.
+     */
+    public function testVisible(?string $ip = null): bool
+    {
+        $allowed = array_filter(array_map('trim', explode(',', (string) $this->config->getValue('dev/restrict/allow_ips'))), 'strlen');
+        $ip = $ip ?? (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        return '' !== $ip && in_array($ip, $allowed, true);
     }
 
     /** Who pays the fees for new checkouts: "seller" (the default), "split" or "buyer". */

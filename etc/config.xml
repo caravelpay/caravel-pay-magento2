@@ -15,6 +15,7 @@
                 <currency>USD</currency>
                 <fee_mode>seller</fee_mode>
                 <fx_buffer>0</fx_buffer>
+                <test_mode>0</test_mode>
                 <cancel_after_hours>24</cancel_after_hours>
                 <allowspecific>0</allowspecific>
                 <sort_order>10</sort_order>
